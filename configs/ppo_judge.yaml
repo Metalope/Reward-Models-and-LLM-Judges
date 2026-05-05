@@ -1,0 +1,43 @@
+# PPO Training with LLM Judge
+policy:
+  model: "Qwen/Qwen3-1.7B"
+  max_length: 2048
+  use_flash_attention: true
+
+reward:
+  type: "llm_judge"
+  model_path: "NCSOFT/JudgeLRM-3B"
+  judge_mode: "direct_score"  # direct_score or pairwise
+  criterion: "useful"  # useful or harmful
+  use_think: false  # whether to use chain-of-thought
+  batch_size: 8
+  max_judge_length: 512
+
+training:
+  output_dir: "outputs/ppo_judge"
+  framework: "verl"
+  algorithm: "ppo"
+  num_episodes: 5000
+  per_device_batch_size: 4
+  gradient_accumulation_steps: 4
+  learning_rate: 1.0e-6
+  kl_coef: 0.1
+  clip_range: 0.2
+  value_loss_coef: 0.5
+  max_grad_norm: 1.0
+  bf16: true
+
+  # Checkpoint saving at target KL values
+  kl_checkpoints: [0.0, 0.2, 0.4, 0.6, 0.8, 1.2]
+  save_every_steps: 100
+
+data:
+  dataset: "Skywork/Skywork-Reward-Preference-80K-v0.2"
+  max_prompt_length: 1024
+  max_response_length: 1024
+  seed: 42
+
+logging:
+  wandb_project: "rm-vs-judge-ood"
+  wandb_run_name: "ppo-judge-1.7b"
+  log_every_steps: 10

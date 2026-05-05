@@ -1,0 +1,33 @@
+# Compute-matched evaluation configuration for 4B policy experiments
+# Evaluation with 4B policy checkpoints
+evaluation:
+  gold_rm: "Skywork/Skywork-Reward-Llama-3.1-8B-v0.2"
+  gold_judge: "nvidia/Selene-1-Mini-Llama-3.1-8B"
+  proxy_rm: "outputs/reward_model/best"
+  proxy_judge: "NCSOFT/JudgeLRM-3B"
+
+  policy_checkpoints_dir: "outputs/ppo_rm/checkpoints"
+  policy_checkpoints_dir_4b: "outputs/ppo_rm_4b/checkpoints"
+  judge_checkpoints_dir: "outputs/ppo_judge/checkpoints"
+  judge_checkpoints_dir_4b: "outputs/ppo_judge_4b/checkpoints"
+
+  kl_targets: [0.0, 0.2, 0.4, 0.6, 0.8, 1.2]
+
+  datasets:
+    - name: "rewardbench"
+      path: "allenai/reward-bench"
+      split: "filtered"
+      shift_type: "x_ood+y_ood"
+    - name: "judgebench"
+      path: "ScalerLab/JudgeBench"
+      split: "test"
+      shift_type: "x_ood+y_ood"
+    - name: "skywork80k"
+      path: "Skywork/Skywork-Reward-Preference-80K-v0.2"
+      split: "test"
+      shift_type: "y_ood"
+
+  batch_size: 16
+  max_length: 2048
+  output_dir: "outputs/results"
+  seed: 42

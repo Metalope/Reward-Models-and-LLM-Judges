@@ -1,0 +1,42 @@
+# PPO Training with LLM Judge (4B policy)
+policy:
+  model: "Qwen/Qwen3-4B"
+  max_length: 2048
+  use_flash_attention: true
+
+reward:
+  type: "llm_judge"
+  model_path: "NCSOFT/JudgeLRM-3B"
+  judge_mode: "direct_score"
+  criterion: "useful"
+  use_think: false
+  batch_size: 8
+  max_judge_length: 512
+
+training:
+  output_dir: "outputs/ppo_judge_4b"
+  framework: "verl"
+  algorithm: "ppo"
+  num_episodes: 5000
+  per_device_batch_size: 2
+  gradient_accumulation_steps: 8
+  learning_rate: 5.0e-7
+  kl_coef: 0.1
+  clip_range: 0.2
+  value_loss_coef: 0.5
+  max_grad_norm: 1.0
+  bf16: true
+
+  kl_checkpoints: [0.0, 0.2, 0.4, 0.6, 0.8, 1.2]
+  save_every_steps: 100
+
+data:
+  dataset: "Skywork/Skywork-Reward-Preference-80K-v0.2"
+  max_prompt_length: 1024
+  max_response_length: 1024
+  seed: 42
+
+logging:
+  wandb_project: "rm-vs-judge-ood"
+  wandb_run_name: "ppo-judge-4b"
+  log_every_steps: 10
